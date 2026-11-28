@@ -15,6 +15,7 @@ export interface CVData {
   education: Education[];
   freelanceClients?: FreelanceClient[];
   technicalSkills: TechnicalSkills;
+  skillGroups?: SkillGroup[];
   interpersonalSkills: string[];
   aboutMe?: {
     /** Public path to a real portrait, e.g. "/me.jpg". Falls back to the brand mark */
@@ -41,13 +42,19 @@ export interface Project {
   category?: ProjectCategory;
   /** The problem the project solves, one sentence (case-study framing) */
   problem?: string;
+  /** Individual contribution, only when documented */
+  responsibility?: string;
+  /** Documented technical choices, without inferred ownership */
+  decisions?: string[];
+  /** Confirmed context; independent from the technical category */
+  origin?: 'personal' | 'academic' | 'research' | 'professional';
   /** Measurable result, only when there is a real one to report */
   outcome?: string;
   featured?: boolean;
   highlights?: string[];
 }
 
-export type ProjectCategory = 'geo' | 'ai' | 'iot' | 'web';
+export type ProjectCategory = 'geo' | 'ai' | 'iot' | 'web' | 'tooling';
 
 /** Client work done as a freelancer (projects that belong to the client) */
 export interface FreelanceClient {
@@ -73,6 +80,22 @@ export interface TechnicalSkills {
   design: string[];
   methodologies: string[];
   languages: string[];
+}
+
+export type SkillGroupId =
+  | 'frontend'
+  | 'backend'
+  | 'databases'
+  | 'architecture'
+  | 'integrations'
+  | 'deployment'
+  | 'leadership';
+
+/** Technologies/tools and demonstrated responsibilities are intentionally separate. */
+export interface SkillGroup {
+  id: SkillGroupId;
+  technologies: string[];
+  competencies: string[];
 }
 
 export type Language = 'es' | 'en';

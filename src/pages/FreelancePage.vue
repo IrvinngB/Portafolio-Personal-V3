@@ -66,7 +66,7 @@
     </section>
 
     <!-- Proof: real projects behind the services -->
-    <section ref="proofRef" class="reveal-section section py-16 sm:py-20" aria-labelledby="proof-heading">
+    <section id="clients" ref="proofRef" class="reveal-section section py-16 sm:py-20" aria-labelledby="proof-heading">
       <div class="container mx-auto px-4 sm:px-6 max-w-6xl">
         <SectionHeader
           :eyebrow="copy.proofEyebrow"
