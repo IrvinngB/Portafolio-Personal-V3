@@ -1,6 +1,6 @@
 <template>
   <section
-    class="flex items-center bg-transparent relative overflow-hidden pt-20 pb-12"
+    class="min-h-screen flex items-center bg-transparent relative overflow-hidden pt-20 pb-12"
     aria-label="Hero section - Introduction"
     itemscope
     itemtype="https://schema.org/Person"
@@ -34,14 +34,21 @@
             </span>
           </h1>
 
-          <!-- Stable professional role -->
-          <p class="text-body-lg text-fg mt-3" itemprop="jobTitle">
-            {{ cvData.title }}
-          </p>
+          <!-- Subtitle — cycling roles -->
+          <div class="hero-in h-[28px] mt-3 overflow-hidden" style="--d: 900ms">
+            <Transition name="role" mode="out-in">
+              <p class="text-body-lg text-fg-soft" :key="currentRoleIndex">
+                {{ cyclingRoles[currentRoleIndex] }}
+              </p>
+            </Transition>
+          </div>
 
           <!-- Description -->
           <p class="hero-in text-body-md text-fg-soft mt-4 max-w-lg mx-auto lg:mx-0" style="--d: 1000ms" itemprop="description">
-            {{ cvData.professionalProfile }}
+            <span itemprop="jobTitle">{{ cvData.title }}</span>.
+            {{ currentLanguage === 'es'
+              ? 'Construyo aplicaciones web de punta a punta con Vue, Django y PostgreSQL: desde la idea hasta producción.'
+              : 'I build end-to-end web applications with Vue, Django and PostgreSQL: from the first idea to production.' }}
           </p>
 
           <meta itemprop="url" content="https://irvincodes.dev" />
@@ -49,9 +56,8 @@
           <!-- CTAs -->
           <div class="hero-in flex flex-col sm:flex-row gap-3 justify-center lg:justify-start mt-6" style="--d: 1100ms">
             <button
-              type="button"
               @click="scrollToContact"
-              class="bg-accent text-accent-fg rounded-full px-6 py-4 text-btn transition-colors duration-fast hover:bg-accent-alt"
+              class="bg-accent text-accent-fg rounded-full px-6 py-4 text-btn transition-colors duration-fast hover:bg-surface-high"
               :aria-label="currentLanguage === 'es' ? 'Ir a sección de contacto' : 'Go to contact section'"
             >
               {{ t.getInTouch }}
@@ -202,8 +208,17 @@ const { currentLanguage, t, cvData } = useLanguage()
 const svgRoot = ref<HTMLElement | null>(null)
 const scrollFill = ref<HTMLElement | null>(null)
 
+// Cycling roles subtitle — editorial flair
+const cyclingRoles = computed(() =>
+  currentLanguage.value === 'es'
+    ? ['Desarrollador Full Stack', 'Vue.js · Django · PostgreSQL', 'Disponible para freelance']
+    : ['Full Stack Developer', 'Vue.js · Django · PostgreSQL', 'Available for freelance']
+)
+const currentRoleIndex = ref(0)
+
 const [firstName = '', ...rest] = (cvData.value.name ?? '').split(' ')
 const lastName = rest.join(' ')
+let roleInterval: ReturnType<typeof setInterval> | undefined
 
 const cvPdfUrl = computed(() => {
   const relativePath = currentLanguage.value === 'es'
@@ -216,35 +231,25 @@ const scrollToContact = () => {
   const element = document.querySelector('#contact')
   if (element) {
     element.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      behavior: 'smooth',
       block: 'start'
     })
   }
 }
 
 let stopAnimation: (() => void) | undefined
-let motionPreference: MediaQueryList | undefined
-let isDisposed = false
-const stopForReducedMotion = () => {
-  if (motionPreference?.matches) stopAnimation?.()
-}
 
 onMounted(async () => {
-  motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
-  motionPreference.addEventListener('change', stopForReducedMotion)
   stopAnimation = await initHeroAnimation(svgRoot.value ?? undefined)
-  if (isDisposed) {
-    stopAnimation?.()
-    return
-  }
-  stopForReducedMotion()
+  roleInterval = setInterval(() => {
+    currentRoleIndex.value = (currentRoleIndex.value + 1) % cyclingRoles.value.length
+  }, 3000)
   window.addEventListener('scroll', updateScrollFill, { passive: true })
 })
 
 onUnmounted(() => {
-  isDisposed = true
   if (typeof stopAnimation === 'function') stopAnimation()
-  motionPreference?.removeEventListener('change', stopForReducedMotion)
+  if (roleInterval) clearInterval(roleInterval)
   window.removeEventListener('scroll', updateScrollFill)
 })
 
@@ -257,6 +262,20 @@ const updateScrollFill = () => {
 </script>
 
 <style scoped>
+/* Role cycling transition */
+.role-enter-active,
+.role-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.role-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.role-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
 /* Ensure SVG and inner elements are visible for animation */
 .me {
   visibility: visible !important;

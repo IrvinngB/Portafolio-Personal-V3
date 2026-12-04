@@ -66,7 +66,7 @@
     </section>
 
     <!-- Proof: real projects behind the services -->
-    <section id="clients" ref="proofRef" class="reveal-section section py-16 sm:py-20" aria-labelledby="proof-heading">
+    <section ref="proofRef" class="reveal-section section py-16 sm:py-20" aria-labelledby="proof-heading">
       <div class="container mx-auto px-4 sm:px-6 max-w-6xl">
         <SectionHeader
           :eyebrow="copy.proofEyebrow"
@@ -312,29 +312,21 @@ const copy = computed(() => currentLanguage.value === 'es'
 usePageSeo({
   path: '/freelance',
   title: () => currentLanguage.value === 'es'
-    ? 'Software Full Stack a medida — Irvin Benitez'
-    : 'Custom Full Stack Software — Irvin Benitez',
+    ? 'Desarrollador freelance en Panamá — Irvin Benitez'
+    : 'Freelance developer in Panama — Irvin Benitez',
   description: () => currentLanguage.value === 'es'
-    ? 'Irvin Benitez, Full Stack Software Engineer en Panamá. Desarrollo aplicaciones, integro APIs y mantengo sistemas existentes. Cuéntame tu proyecto.'
-    : 'Irvin Benitez, Full Stack Software Engineer in Panama. I build applications, integrate APIs and maintain existing systems. Tell me about your project.',
+    ? 'Desarrollo web a medida en Panamá: aplicaciones web, APIs y automatizaciones con IA. Cuéntame tu proyecto y te envío una propuesta clara.'
+    : 'Custom web development from Panama: web apps, APIs and AI automations. Tell me about your project and get a clear proposal.',
   schema: () => [
     {
       '@type': 'ProfessionalService',
       '@id': absoluteUrl('/freelance#service'),
-      name: currentLanguage.value === 'es'
-        ? 'Irvin Benitez — Desarrollo Full Stack freelance'
-        : 'Irvin Benitez — Freelance Full Stack Development',
+      name: 'Irvin Benitez — Desarrollo web freelance',
       url: absoluteUrl('/freelance'),
       image: absoluteUrl('/og-image.png'),
       logo: absoluteUrl('/icons/logo-ib/favicon-512.png'),
       email: cvData.value.email,
-      founder: {
-        '@type': 'Person',
-        '@id': absoluteUrl('/#person'),
-        name: cvData.value.name,
-        jobTitle: cvData.value.title,
-        description: cvData.value.professionalProfile,
-      },
+      founder: { '@id': absoluteUrl('/#person') },
       address: { '@type': 'PostalAddress', addressLocality: 'Panamá Oeste', addressCountry: 'PA' },
       areaServed: [{ '@type': 'Country', name: 'Panamá' }, 'Remote'],
       hasOfferCatalog: {
@@ -357,7 +349,7 @@ usePageSeo({
     {
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: currentLanguage.value === 'es' ? 'Inicio' : 'Home', item: absoluteUrl('/') },
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: absoluteUrl('/') },
         { '@type': 'ListItem', position: 2, name: 'Freelance', item: absoluteUrl('/freelance') },
       ],
     },

@@ -41,25 +41,13 @@
           </div>
         </li>
       </ol>
-
-      <div class="reveal-child mt-8 rounded-xl border border-border p-6">
-        <p class="text-body-md text-fg-soft">{{ t.clientWorkDescription }}</p>
-        <RouterLink
-          :to="{ path: '/freelance', hash: '#clients' }"
-          class="inline-flex items-center gap-2 min-h-[44px] mt-2 text-btn text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-        >
-          {{ t.viewClientWork }}
-          <ArrowUpRight class="w-4 h-4" aria-hidden="true" />
-        </RouterLink>
-      </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { Building2, ArrowUpRight } from 'lucide-vue-next'
-import { RouterLink } from 'vue-router'
+import { Building2 } from 'lucide-vue-next'
 import { useLanguage } from '../composables/useLanguage'
 import { useScrollReveal } from '../composables/useScrollReveal'
 import SectionHeader from './SectionHeader.vue'

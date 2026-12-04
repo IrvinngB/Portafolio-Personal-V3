@@ -17,45 +17,12 @@ export const translations = {
 
     // Sections
     professionalProfile: "Perfil Profesional",
-    aboutHeading: "Desarrollo con criterio y responsabilidad",
-    clientWorkDescription: "También contribuyo a sistemas de terceros como freelance: mantenimiento, módulos e integraciones.",
-    viewClientWork: "Ver contribuciones para clientes",
     workExperience: "Experiencia Laboral",
     featuredProjects: "Proyectos Destacados",
-    toolsHeading: "Herramientas y código abierto",
     technicalSkills: "Habilidades Técnicas",
     interpersonalSkills: "Habilidades Interpersonales",
 
-    // Project evidence
-    projectResponsibility: "Mi contribución",
-    projectDecisions: "Decisiones técnicas",
-    projectOrigins: {
-      personal: "Personal",
-      academic: "Académico",
-      research: "Investigación",
-      professional: "Profesional",
-    },
-    projectStatuses: {
-      active: "En desarrollo",
-      completed: "Completado",
-      archived: "Archivado",
-    },
-
     // Skills categories
-    skillsEyebrow: "Capacidades",
-    skillsDescription: "Tecnologías que utilizo y responsabilidades que asumo para desarrollar, integrar y mantener software.",
-    skillTechnologies: "Tecnologías y herramientas",
-    skillCompetencies: "Competencias",
-    supportingSkills: "Herramientas y prácticas complementarias",
-    skillGroupTitles: {
-      frontend: "Desarrollo frontend",
-      backend: "Desarrollo backend",
-      databases: "Bases de datos",
-      architecture: "Arquitectura de software",
-      integrations: "APIs e integraciones",
-      deployment: "Despliegue y mantenimiento",
-      leadership: "Liderazgo técnico",
-    },
     frontend: "Frontend",
     backend: "Backend",
     databases: "Bases de Datos",
@@ -76,7 +43,7 @@ export const translations = {
 
     // Contact
     getInTouch: "Ponte en Contacto",
-    contactDescription: "Me interesan oportunidades como Mid-Level Full Stack Developer o Backend Developer y colaboraciones para construir y mantener software.",
+    contactDescription: "Estoy siempre abierto a nuevas oportunidades y colaboraciones.",
     contactInfo: "Información de Contacto",
     sendEmail: "Enviar Email",
     callMe: "Llamar",
@@ -103,45 +70,12 @@ export const translations = {
 
     // Sections
     professionalProfile: "Professional Profile",
-    aboutHeading: "Development with judgment and responsibility",
-    clientWorkDescription: "I also contribute to third-party systems as a freelancer through maintenance, modules and integrations.",
-    viewClientWork: "View contributions for clients",
     workExperience: "Work Experience",
     featuredProjects: "Featured Projects",
-    toolsHeading: "Tools and open source",
     technicalSkills: "Technical Skills",
     interpersonalSkills: "Interpersonal Skills",
 
-    // Project evidence
-    projectResponsibility: "My contribution",
-    projectDecisions: "Technical decisions",
-    projectOrigins: {
-      personal: "Personal",
-      academic: "Academic",
-      research: "Research",
-      professional: "Professional",
-    },
-    projectStatuses: {
-      active: "In progress",
-      completed: "Completed",
-      archived: "Archived",
-    },
-
     // Skills categories
-    skillsEyebrow: "Capabilities",
-    skillsDescription: "The technologies I use and the responsibilities I take on to develop, integrate and maintain software.",
-    skillTechnologies: "Technologies and tools",
-    skillCompetencies: "Competencies",
-    supportingSkills: "Supporting tools and practices",
-    skillGroupTitles: {
-      frontend: "Frontend Development",
-      backend: "Backend Development",
-      databases: "Databases",
-      architecture: "Software Architecture",
-      integrations: "APIs & Integrations",
-      deployment: "Deployment & Maintenance",
-      leadership: "Technical Leadership",
-    },
     frontend: "Frontend",
     backend: "Backend",
     databases: "Databases",
@@ -162,7 +96,7 @@ export const translations = {
 
     // Contact
     getInTouch: "Get In Touch",
-    contactDescription: "I'm interested in Mid-Level Full Stack Developer or Backend Developer opportunities, and collaborations to build and maintain software.",
+    contactDescription: "I'm always open to new opportunities and collaborations.",
     contactInfo: "Contact Information",
     sendEmail: "Send Email",
     callMe: "Call Me",

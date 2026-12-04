@@ -7,57 +7,88 @@
   >
     <div class="container mx-auto px-4 sm:px-6 max-w-6xl">
       <SectionHeader
-        :eyebrow="t.skillsEyebrow"
+        :eyebrow="currentLanguage === 'es' ? 'Caja de herramientas' : 'Toolbox'"
         :title="t.technicalSkills"
         heading-id="skills-heading"
-        :description="t.skillsDescription"
+        :description="currentLanguage === 'es'
+          ? 'Tecnologías con las que construyo productos digitales escalables y de alto rendimiento.'
+          : 'Technologies I use to build scalable and high-performance digital products.'"
       />
 
-      <div class="border-t border-border">
+      <TechIconSprite :names="marqueeItems" />
+
+      <!-- Infinite stack marquee -->
+      <div class="reveal-child marquee mb-10 sm:mb-12" aria-hidden="true">
+        <div class="marquee-track">
+          <span v-for="(tech, i) in [...marqueeItems, ...marqueeItems]" :key="i" class="marquee-item">
+            <TechIcon :name="tech" class="marquee-icon" />
+            {{ tech }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Core categories: text chips only, logos live in the marquee -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <article
-          v-for="group in groups"
-          :key="group.id"
-          class="reveal-child skill-row"
-          :aria-labelledby="`skill-${group.id}`"
+          v-for="(cat, i) in coreCategories"
+          :key="cat.key"
+          v-spotlight
+          class="reveal-child skill-card"
+          :style="{ transitionDelay: `${i * 60}ms` }"
         >
-          <h3 :id="`skill-${group.id}`" class="text-h3 text-fg">{{ t.skillGroupTitles[group.id] }}</h3>
-          <div class="min-w-0">
-            <div v-if="group.technologies.length" class="mb-4">
-              <p class="text-label-md text-muted mb-2">{{ t.skillTechnologies }}</p>
-              <ul class="flex flex-wrap gap-2">
-                <li v-for="technology in group.technologies" :key="technology" class="skill-chip">{{ technology }}</li>
-              </ul>
-            </div>
-            <p class="text-label-md text-muted mb-2">{{ t.skillCompetencies }}</p>
-            <ul class="space-y-1.5 text-body-md text-fg-soft list-disc pl-4">
-              <li v-for="competency in group.competencies" :key="competency">{{ competency }}</li>
-            </ul>
+          <div class="flex items-center gap-3 mb-5">
+            <span class="skill-icon">
+              <component :is="cat.icon" class="w-5 h-5" aria-hidden="true" />
+            </span>
+            <h3 class="text-h3 text-fg">{{ cat.title }}</h3>
           </div>
+          <ul class="flex flex-wrap gap-2">
+            <li v-for="tech in cat.skills" :key="tech" class="skill-chip">{{ tech }}</li>
+          </ul>
         </article>
       </div>
 
-      <div class="reveal-child skill-row">
-        <h3 class="text-h3 text-fg">{{ t.languages }}</h3>
-        <p class="text-body-md text-fg-soft">{{ cvData.technicalSkills.languages.join(' · ') }}</p>
+      <!-- Secondary categories -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-4 sm:mt-5">
+        <article
+          v-for="(cat, i) in extraCategories"
+          :key="cat.key"
+          class="reveal-child skill-card skill-card-compact"
+          :style="{ transitionDelay: `${240 + i * 60}ms` }"
+        >
+          <div class="flex items-center gap-2 mb-3">
+            <component :is="cat.icon" class="w-4 h-4 text-accent" aria-hidden="true" />
+            <h3 class="text-label-md text-muted">{{ cat.title }}</h3>
+          </div>
+          <ul class="space-y-1.5">
+            <li v-for="tech in cat.skills" :key="tech" class="text-label-lg text-fg">{{ tech }}</li>
+          </ul>
+        </article>
       </div>
-
-      <details v-if="complementarySkills.length" class="reveal-child mt-4">
-        <summary class="supporting-summary text-label-lg text-fg-soft">{{ t.supportingSkills }}</summary>
-        <ul class="flex flex-wrap gap-2 mt-3">
-          <li v-for="skill in complementarySkills" :key="skill" class="skill-chip">{{ skill }}</li>
-        </ul>
-      </details>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import type { TechnicalSkills } from '../types'
 import { useLanguage } from '../composables/useLanguage'
 import { useScrollReveal } from '../composables/useScrollReveal'
+import {
+  LayoutTemplate,
+  ServerCog,
+  Database,
+  Wrench,
+  ChartColumn,
+  PenTool,
+  Workflow,
+  Languages,
+} from 'lucide-vue-next'
 import SectionHeader from './SectionHeader.vue'
+import TechIcon from './TechIcon.vue'
+import TechIconSprite from './TechIconSprite.vue'
 
-const { t, cvData } = useLanguage()
+const { t, cvData, currentLanguage } = useLanguage()
 const container = ref<HTMLElement>()
 
 const { observe } = useScrollReveal()
@@ -66,32 +97,67 @@ onMounted(() => {
   if (container.value) observe(container.value)
 })
 
-const groups = computed(() => cvData.value.skillGroups ?? [])
-const complementarySkills = computed(() => {
-  const skills = cvData.value.technicalSkills
-  const primary = new Set(groups.value.flatMap(group => group.technologies))
-  const represented = new Set(['CI/CD', 'Principios MVC', 'MVC Principles', 'UML'])
-  const declared = [
-    ...skills.frontend, ...skills.databases, ...skills.tools,
-    ...skills.dataAnalysis, ...skills.design, ...skills.methodologies,
-  ]
-  return [...new Set(declared)].filter(skill => !primary.has(skill) && !represented.has(skill))
-})
+type SkillKey = keyof TechnicalSkills
+type Def = { key: SkillKey; icon: typeof Database }
+
+const CORE: Def[] = [
+  { key: 'frontend', icon: LayoutTemplate },
+  { key: 'backend', icon: ServerCog },
+  { key: 'databases', icon: Database },
+  { key: 'tools', icon: Wrench },
+]
+
+const EXTRA: Def[] = [
+  { key: 'dataAnalysis', icon: ChartColumn },
+  { key: 'design', icon: PenTool },
+  { key: 'methodologies', icon: Workflow },
+  { key: 'languages', icon: Languages },
+]
+
+const toCategories = (defs: Def[]) => {
+  const skills = cvData.value?.technicalSkills
+  if (!skills) return []
+  return defs
+    .map(({ key, icon }) => ({ key, icon, title: t.value[key], skills: skills[key] ?? [] }))
+    .filter(c => c.skills.length > 0)
+}
+
+const coreCategories = computed(() => toCategories(CORE))
+const extraCategories = computed(() => toCategories(EXTRA))
+
+// Logos only in the decorative marquee; the list below carries the information as text
+const marqueeItems = computed(() => [...new Set(coreCategories.value.flatMap(c => c.skills))])
 </script>
 
 <style scoped>
-.skill-row {
-  display: grid;
-  gap: 16px;
-  padding-block: 24px;
-  border-bottom: 1px solid var(--border);
+.skill-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--surface-container);
+  padding: 24px;
 }
 
-@media (min-width: 768px) {
-  .skill-row {
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
-    gap: 32px;
-  }
+.skill-card:hover {
+  border-color: var(--accent-border);
+}
+
+.skill-card-compact {
+  background: transparent;
+  padding: 20px;
+}
+
+.skill-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
 }
 
 .skill-chip {
@@ -105,15 +171,52 @@ const complementarySkills = computed(() => {
   padding: 4px 12px;
 }
 
-.supporting-summary {
-  width: fit-content;
-  min-height: 44px;
-  padding-block: 12px;
-  cursor: pointer;
+/* ═══════ Marquee ═══════ */
+.marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--border);
+  padding-block: 14px;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
 }
 
-.supporting-summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 40px;
+  animation: marquee 40s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(18px, 2.4vw, 24px);
+  font-weight: 300;
+  color: var(--fg-soft);
+  white-space: nowrap;
+}
+
+.marquee-icon {
+  width: 0.95em;
+  height: 0.95em;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+@keyframes marquee {
+  to { transform: translateX(calc(-50% - 20px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
 }
 </style>

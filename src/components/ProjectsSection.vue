@@ -41,8 +41,7 @@
               <span class="text-label-md text-accent">
                 {{ currentLanguage === 'es' ? 'Proyecto destacado' : 'Featured project' }}
               </span>
-              <span v-if="featured.project.origin" class="text-label-md text-fg-soft">{{ t.projectOrigins[featured.project.origin] }}</span>
-              <StatusBadge :status="featured.project.status" />
+              <StatusBadge :status="featured.project.status" :lang="currentLanguage" />
             </div>
 
             <h3 :id="`project-${featured.index}`" class="featured-title">
@@ -56,10 +55,6 @@
             <div class="case-block mt-5">
               <p class="text-label-md text-muted">{{ currentLanguage === 'es' ? 'La solución' : 'The solution' }}</p>
               <p class="text-body-md text-fg-soft mt-1.5">{{ featured.project.description }}</p>
-            </div>
-            <div v-if="featured.project.responsibility" class="case-block mt-5">
-              <p class="text-label-md text-muted">{{ t.projectResponsibility }}</p>
-              <p class="text-body-md text-fg-soft mt-1.5">{{ featured.project.responsibility }}</p>
             </div>
             <div v-if="featured.project.outcome" class="case-block case-block-accent mt-5">
               <p class="text-label-md text-accent">{{ currentLanguage === 'es' ? 'El resultado' : 'The outcome' }}</p>
@@ -92,12 +87,6 @@
 
           <!-- Right: highlights + stack -->
           <div class="lg:col-span-2 flex flex-col gap-6">
-            <div v-if="featured.project.decisions?.length">
-              <h4 class="text-label-md text-muted mb-3">{{ t.projectDecisions }}</h4>
-              <ul class="space-y-3 text-body-md text-fg-soft">
-                <li v-for="decision in featured.project.decisions" :key="decision">{{ decision }}</li>
-              </ul>
-            </div>
             <div v-if="featured.project.highlights?.length">
               <h4 class="text-label-md text-muted mb-4">
                 {{ currentLanguage === 'es' ? 'Lo que resuelve' : 'What it does' }}
@@ -127,12 +116,10 @@
 
       </article>
 
-      <!-- Rest of the projects: compact, expandable, grouped -->
-      <template v-for="group in groups" :key="group.key">
-      <h3 v-if="group.label" class="text-label-md text-muted mt-10 sm:mt-12">{{ group.label }}</h3>
+      <!-- Rest of the projects: compact, expandable -->
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mt-4 sm:mt-5">
         <article
-          v-for="(item, i) in group.items"
+          v-for="(item, i) in others"
           :key="item.project.title"
           v-spotlight
           class="reveal-child project-card"
@@ -144,8 +131,7 @@
             <span class="project-icon">
               <component :is="categoryIcon(item.project.category)" class="w-5 h-5" aria-hidden="true" />
             </span>
-            <span v-if="item.project.origin" class="text-label-md text-fg-soft">{{ t.projectOrigins[item.project.origin] }}</span>
-            <StatusBadge :status="item.project.status" />
+            <StatusBadge :status="item.project.status" :lang="currentLanguage" />
           </div>
 
           <h3 :id="`project-${item.index}`" class="project-title">
@@ -178,17 +164,6 @@
               <p class="text-label-md text-muted mt-5">{{ currentLanguage === 'es' ? 'La solución' : 'The solution' }}</p>
               <p class="text-body-md text-fg-soft mt-1.5">{{ item.project.description }}</p>
 
-              <div v-if="item.project.responsibility" class="mt-4">
-                <p class="text-label-md text-muted">{{ t.projectResponsibility }}</p>
-                <p class="text-body-md text-fg-soft mt-1.5">{{ item.project.responsibility }}</p>
-              </div>
-              <div v-if="item.project.decisions?.length" class="mt-4">
-                <p class="text-label-md text-muted">{{ t.projectDecisions }}</p>
-                <ul class="space-y-2 text-body-md text-fg-soft mt-1.5">
-                  <li v-for="decision in item.project.decisions" :key="decision">{{ decision }}</li>
-                </ul>
-              </div>
-
               <p v-if="item.project.outcome" class="text-body-md text-fg mt-4">
                 <span class="text-accent">→</span> {{ item.project.outcome }}
               </p>
@@ -213,7 +188,7 @@
                   class="card-link"
                   :aria-label="`${t.viewProject}: ${item.project.title}`"
                 >
-                  {{ item.project.category === 'tooling' ? 'npm' : 'Demo' }}
+                  Demo
                   <ArrowUpRight class="w-4 h-4" aria-hidden="true" />
                 </a>
               </div>
@@ -234,14 +209,13 @@
           </button>
         </article>
       </div>
-      </template>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, h, type FunctionalComponent } from 'vue'
-import { ArrowUpRight, Github, Check, Mountain, BotMessageSquare, Cpu, Globe, ChevronDown, Wrench } from 'lucide-vue-next'
+import { ArrowUpRight, Github, Check, Mountain, BotMessageSquare, Cpu, Globe, ChevronDown } from 'lucide-vue-next'
 import type { Project, ProjectCategory } from '../types'
 import { useLanguage } from '../composables/useLanguage'
 import { useScrollReveal } from '../composables/useScrollReveal'
@@ -261,11 +235,6 @@ const indexed = computed(() =>
 )
 const featured = computed(() => indexed.value.find(p => p.project.featured) ?? indexed.value[0])
 const others = computed(() => indexed.value.filter(p => p !== featured.value))
-// Applications first, then tools/open source under their own heading
-const groups = computed(() => [
-  { key: 'apps', label: '', items: others.value.filter(p => p.project.category !== 'tooling') },
-  { key: 'tools', label: t.value.toolsHeading, items: others.value.filter(p => p.project.category === 'tooling') },
-].filter(g => g.items.length))
 
 const openCards = ref(new Set<number>())
 const isOpen = (index: number) => openCards.value.has(index)
@@ -281,15 +250,14 @@ const ICONS: Record<ProjectCategory, typeof Globe> = {
   ai: BotMessageSquare,
   iot: Cpu,
   web: Globe,
-  tooling: Wrench,
 }
 const categoryIcon = (category?: ProjectCategory) => (category ? ICONS[category] : Globe)
 
-const StatusBadge: FunctionalComponent<{ status?: Project['status'] }> = ({ status }) => {
-  if (!status) return null
+const StatusBadge: FunctionalComponent<{ status?: Project['status']; lang: string }> = ({ status, lang }) => {
   const active = status === 'active'
-  const label = t.value.projectStatuses[status]
-  if (!label) return null
+  const label = active
+    ? (lang === 'es' ? 'En desarrollo' : 'In progress')
+    : (lang === 'es' ? 'Completado' : 'Completed')
   return h('span', { class: ['status-badge', active && 'status-badge-active'] }, [
     h('span', { class: 'status-dot', 'aria-hidden': 'true' }),
     label,
