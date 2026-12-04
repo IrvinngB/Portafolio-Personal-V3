@@ -25,12 +25,10 @@ const { cvData, currentLanguage } = useLanguage()
 
 usePageSeo({
   path: '/',
-  title: () => currentLanguage.value === 'es'
-    ? 'Irvin Benitez — Desarrollador Full Stack en Panamá'
-    : 'Irvin Benitez — Full Stack Developer in Panama',
+  title: () => `Irvin Benitez — ${cvData.value.title}`,
   description: () => currentLanguage.value === 'es'
-    ? 'Irvin Benitez, desarrollador Full Stack en Panamá. Construyo aplicaciones web con Vue, Django y PostgreSQL. Proyectos, experiencia y contacto.'
-    : 'Irvin Benitez, Full Stack Developer in Panama. I build web applications with Vue, Django and PostgreSQL. Projects, experience and contact.',
+    ? 'Full Stack Software Engineer en Panamá. Desarrollo de extremo a extremo, arquitectura, APIs y mantenimiento de aplicaciones. Experiencia y proyectos.'
+    : 'Full Stack Software Engineer in Panama. End-to-end development, software architecture, APIs and application maintenance. Experience and projects.',
   schema: () => [
     {
       '@type': 'ProfilePage',
@@ -38,8 +36,14 @@ usePageSeo({
       url: absoluteUrl('/'),
       name: 'Irvin Benitez',
       isPartOf: { '@id': absoluteUrl('/#website') },
-      mainEntity: { '@id': absoluteUrl('/#person') },
-      dateModified: '2026-10-03',
+      mainEntity: {
+        '@type': 'Person',
+        '@id': absoluteUrl('/#person'),
+        name: cvData.value.name,
+        jobTitle: cvData.value.title,
+        description: cvData.value.professionalProfile,
+      },
+      dateModified: '2026-11-07',
     },
     {
       '@type': 'ItemList',

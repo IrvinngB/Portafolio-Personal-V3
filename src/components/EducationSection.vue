@@ -82,24 +82,26 @@ const parts = (duration: string) => duration.split(/\s*[–-]\s*/)
 const startOf = (duration: string) => parts(duration)[0] ?? ''
 const endOf = (duration: string) => parts(duration)[1] ?? ''
 
-const toDate = (label: string, fallbackMonth: number) => {
+// The end label covers its whole month, so it resolves to the first day of the next month
+const toDate = (label: string, fallbackMonth: number, endOfMonth = false) => {
   const match = label.match(/([A-Za-zÁÉÍÓÚáéíóú]+)?\s*(\d{4})/)
   if (!match) return null
   const month = MONTHS[(match[1] ?? '').toLowerCase()] ?? fallbackMonth
-  return new Date(Number(match[2]), month - 1)
+  return new Date(Number(match[2]), endOfMonth ? month : month - 1)
 }
 
 const isOngoing = (duration: string) => {
-  const end = toDate(endOf(duration), 12)
+  const end = toDate(endOf(duration), 12, true)
   return !!end && end.getTime() > Date.now()
 }
 
 const percentage = (duration: string) => {
   const start = toDate(startOf(duration), 1)
-  const end = toDate(endOf(duration), 12)
+  const end = toDate(endOf(duration), 12, true)
   if (!start || !end) return 0
   const pct = ((Date.now() - start.getTime()) / (end.getTime() - start.getTime())) * 100
-  return Math.round(Math.min(Math.max(pct, 0), 100))
+  // Never show 100% while the degree is still in progress
+  return Math.min(Math.max(Math.floor(pct), 0), 99)
 }
 
 // Depends on "now", so it's computed on the client only to keep SSR output stable

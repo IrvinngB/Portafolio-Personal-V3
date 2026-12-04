@@ -8,14 +8,14 @@
   --surface: #0A2E2E;
   --surface-container: #0D3A3A;
   --surface-high: #114444;
-  --accent: #3FA35B;
+  --accent: #80D299;
   --accent-alt: #B4D333;
   --accent-dim: rgba(63,163,91,0.12);
   --accent-border: rgba(63,163,91,0.25);
   --accent-fg: #071F1F;
   --fg: #E8F5F0;
-  --fg-soft: rgba(232,245,240,0.60);
-  --muted: rgba(232,245,240,0.35);
+  --fg-soft: #BDD1C8;
+  --muted: #AAC2B7;
   --border: rgba(255,255,255,0.08);
   --border-soft: rgba(255,255,255,0.05);
   --shadow-card: 0 1px 3px rgba(0,0,0,0.3);
@@ -46,14 +46,14 @@
   --surface: #FFFFFF;
   --surface-container: #EAF3E4;
   --surface-high: #D6EACB;
-  --accent: #2E7A42;
-  --accent-alt: #7A9A10;
+  --accent: #286B39;
+  --accent-alt: #526D0C;
   --accent-dim: rgba(46,122,66,0.08);
   --accent-border: rgba(46,122,66,0.2);
   --accent-fg: #FFFFFF;
   --fg: #071F1F;
-  --fg-soft: rgba(7,31,31,0.65);
-  --muted: rgba(7,31,31,0.40);
+  --fg-soft: #405A4A;
+  --muted: #485F45;
   --border: rgba(0,0,0,0.08);
   /* Brand mark on light backgrounds (ib-simbolo-claro.svg) */
   --brand-dot: #5DAA62;
@@ -68,8 +68,8 @@
   .text-h1 { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(24px, 5vw, 32px); line-height: 1.15; font-weight: 600; }
   .text-h2 { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(18px, 3vw, 22px); line-height: 1.25; font-weight: 500; }
   .text-h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; line-height: 1.35; font-weight: 600; }
-  .text-body-lg { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; line-height: 1.75; font-weight: 400; }
-  .text-body-md { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; line-height: 1.7; font-weight: 400; }
+  .text-body-lg { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1rem; line-height: 1.75; font-weight: 400; }
+  .text-body-md { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.9375rem; line-height: 1.7; font-weight: 400; }
   .text-body-sm { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; line-height: 1.6; font-weight: 400; }
   .text-label-lg { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; line-height: 1.4; font-weight: 500; }
   .text-label-md { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; line-height: 1.4; font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; }
@@ -101,10 +101,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
 
@@ -181,7 +185,21 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 
 @media (prefers-reduced-motion: reduce) {
   .reveal-section .reveal-child {
-    opacity: 1;
-    transform: none;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-in, .letter, .avatar-in, .avatar-blob, .avatar-glow, .intro {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .eyebrow-rule {
+    transform: none !important;
+  }
+
+  .topo-ring {
+    stroke-dashoffset: 0 !important;
   }
 }

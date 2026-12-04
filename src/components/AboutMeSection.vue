@@ -31,7 +31,7 @@
             {{ currentLanguage === 'es' ? 'Sobre mí' : 'About me' }}
           </p>
           <h2 id="about-heading" class="text-h1 text-fg">
-            {{ currentLanguage === 'es' ? 'Un poco sobre mí' : 'A bit about me' }}
+            {{ t.aboutHeading }}
           </h2>
 
           <div class="mt-6 space-y-4">
@@ -59,7 +59,7 @@ import { useLanguage } from '../composables/useLanguage'
 import { useScrollReveal } from '../composables/useScrollReveal'
 import TopoArt from './TopoArt.vue'
 
-const { cvData, currentLanguage } = useLanguage()
+const { cvData, currentLanguage, t } = useLanguage()
 const container = ref<HTMLElement>()
 const { observe } = useScrollReveal()
 
@@ -94,9 +94,9 @@ const facts = computed(() => [
 
 .bio-lead {
   font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: clamp(19px, 2.2vw, 22px);
+  font-size: 1rem;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.75;
   color: var(--fg);
 }
 
